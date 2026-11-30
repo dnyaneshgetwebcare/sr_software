@@ -30,7 +30,7 @@ class PackingController extends \yii\web\Controller
                         'roles' => ['@'],
                     ],
                   [
-                        'actions' => ['index','customer-search','booking-search','get-packing-item'],
+                        'actions' => ['index','customer-search','booking-search','get-packing-item','app-code'],
                         'allow' => true,
                         'roles' => ['manage_packing'],
                     ],
@@ -53,6 +53,13 @@ class PackingController extends \yii\web\Controller
       $customer_list = ArrayHelper::map($customer_list, 'id','name');
 
         return $this->render('index',['filter_date'=> $filter_date,'customer_list' =>$customer_list ]);
+    }
+
+    public function actionAppCode()
+    {
+      Yii::$app->response->format = Response::FORMAT_JSON;
+      $current = \common\components\PackingCode::current();
+      return ['code' => $current['code'], 'expires_at' => $current['expires_at'], 'now' => time()];
     }
 
     public function actionCustomerSearch($q = null, $id = null) {
@@ -118,7 +125,14 @@ public function actionBookingSearch($q = null, $id = null) {
     $pickup_date = Yii::$app->helpercomponent->dateFormat($post_pickup_date);
 
     //if($booking_ids != null || $customer_ids!= null || $pickup_date!= null){
-      $booking_details = BookingItem::find()->select(['booking_header.booking_id', 'booking_header.pickup_date', 'booking_header.remark', 'customer_master.name as customer_name', 'item_master.name as description', 'booking_item.item_no', 'note', 'images'])->leftJoin('booking_header', 'booking_header.booking_id= booking_item.booking_id')->leftJoin('customer_master', 'customer_master.id = booking_header.customer_id')->where(['booking_item.item_status'=>'Booked', 'booking_header.order_status' => 'Open', 'booking_item.packing_status'=> 'Unpacked'])->leftJoin('item_master','item_master.id = booking_item.product_id')->andFilterWhere(['booking_header.booking_id' => $booking_ids, 'customer_id'=> $customer_ids, 'booking_header.pickup_date' => $pickup_date ])->createCommand()->queryAll();
+      $booking_query = BookingItem::find()->select(['booking_header.booking_id', 'booking_header.pickup_date', 'booking_header.pickup_buffer_days', 'booking_header.remark', 'customer_master.name as customer_name', 'item_master.name as description', 'booking_item.item_no', 'note', 'images'])->leftJoin('booking_header', 'booking_header.booking_id= booking_item.booking_id')->leftJoin('customer_master', 'customer_master.id = booking_header.customer_id')->where(['booking_item.item_status'=>'Booked', 'booking_header.order_status' => 'Open', 'booking_item.packing_status'=> 'Unpacked'])->leftJoin('item_master','item_master.id = booking_item.product_id')->andFilterWhere(['booking_header.booking_id' => $booking_ids, 'customer_id'=> $customer_ids]);
+      if ($pickup_date != '') {
+        $booking_query->andWhere(
+          ':pickup BETWEEN DATE_SUB(booking_header.pickup_date, INTERVAL booking_header.pickup_buffer_days DAY) AND booking_header.pickup_date',
+          [':pickup' => $pickup_date]
+        );
+      }
+      $booking_details = $booking_query->createCommand()->queryAll();
         return $this->render('packing_items',['booking_details'=> $booking_details, 'booking_ids'=>$booking_ids, 'customer_ids'=>$customer_ids,'post_pickup_date' => $post_pickup_date]);
    // }
 

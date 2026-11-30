@@ -53,7 +53,13 @@ $this->title = 'Packing';
         <td style="padding: 30px !important;">
           <input type="checkbox" name="selected_item[<?= $booking_detail['booking_id']; ?>][]"
                  value="<?= $booking_detail['item_no']; ?>" data-booking-id="<?= $booking_detail['booking_id']; ?>"
-                 class="<?= 'items_check item_check_' . $booking_detail['booking_id']; ?>  check"></td>
+                 class="<?= 'items_check item_check_' . $booking_detail['booking_id']; ?>  check">
+          <?php if ((int)$booking_detail['pickup_buffer_days'] > 0) { ?>
+            <div style="font-size: 11px; font-weight: 600; color: #e67e22; margin-top: 6px; white-space: nowrap">
+              Early: <?= date('d-m-Y', strtotime($booking_detail['pickup_date'] . ' -' . (int)$booking_detail['pickup_buffer_days'] . ' day')) ?>
+            </div>
+          <?php } ?>
+        </td>
         <td><a class="image-popup-vertical-fit" href="<?= $img_url ?>"> <?= Html::img
             ($img_url, ['width' => '100', 'height' => '80']) ?> </a></td>
         <td><?= $booking_detail['description']; ?></td>

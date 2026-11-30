@@ -9,10 +9,33 @@ use yii\db\Expression;
 
 class HelperComponent extends Component
 {
-  public function checkBooking($product_id, $pickup_date, $return_date, $booking_id = null)
+  public function checkBooking($product_id, $pickup_date, $return_date, $booking_id = null, $pickup_buffer = 0, $return_buffer = 0)
   {
-    $where_booking = ($booking_id == null) ? 1 : ['!=', 'booking_id', $booking_id];
-    $booking_items = BookingItem::find()->select(['item_id', 'booking_id', 'product_id', 'item_no', 'pickup_date', 'return_date', 'description'])->where(['product_id' => $product_id])->andWhere("`pickup_date` <= '$return_date' and `return_date` >= '$pickup_date'")->andWhere(['item_status' => ['Booked', 'Picked']])->andWhere($where_booking)->orderBy(['pickup_date' => SORT_ASC])->asArray()->all();
+    $pickup_buffer = max(0, (int)$pickup_buffer);
+    $return_buffer = max(0, (int)$return_buffer);
+    $pickup_date = (new DateTime($pickup_date))->modify("-{$pickup_buffer} day")->format('Y-m-d');
+    $return_date = (new DateTime($return_date))->modify("+{$return_buffer} day")->format('Y-m-d');
+
+    $blocked_pickup = 'DATE_SUB(booking_item.pickup_date, INTERVAL IFNULL(bh.pickup_buffer_days, 0) DAY)';
+    $blocked_return = 'DATE_ADD(booking_item.return_date, INTERVAL IFNULL(bh.return_buffer_days, 0) DAY)';
+
+    $where_booking = ($booking_id == null) ? 1 : ['!=', 'booking_item.booking_id', $booking_id];
+    $booking_items = BookingItem::find()
+      ->select([
+        'booking_item.item_id', 'booking_item.booking_id', 'booking_item.product_id', 'booking_item.item_no', 'booking_item.description',
+        'pickup_date' => new Expression($blocked_pickup),
+        'return_date' => new Expression($blocked_return),
+      ])
+      ->leftJoin('booking_header bh', 'bh.booking_id = booking_item.booking_id')
+      ->where(['booking_item.product_id' => $product_id])
+      ->andWhere(
+        "$blocked_pickup <= :new_return AND $blocked_return >= :new_pickup",
+        [':new_return' => $return_date, ':new_pickup' => $pickup_date]
+      )
+      ->andWhere(['booking_item.item_status' => ['Booked', 'Picked']])
+      ->andWhere($where_booking)
+      ->orderBy(['booking_item.pickup_date' => SORT_ASC])
+      ->asArray()->all();
     //
     $flag = 0;
     $message = "";
@@ -38,11 +61,25 @@ class HelperComponent extends Component
       $return_date_temp = new DateTime($return_date);
       $return_date_temp->modify('+1 day');
       $todate = $return_date_temp->format('Y-m-d');
-      $booking_itm = BookingItem::find()->leftJoin('item_master', 'booking_item.product_id = item_master.id')->where
-      (['>', 'dry_cleaning_treshold', 0])->andWhere(['product_id' => $product_id])->andWhere(['or', ["between", 'return_date', new Expression('DATE_SUB("'
-        . $pickup_date . '", INTERVAL item_master.`dry_cleaning_treshold` DAY)'), $fromdate], ["between", 'pickup_date', $todate, new Expression('DATE_ADD("' . $return_date . '", INTERVAL item_master.`dry_cleaning_treshold` DAY)')]])->orderBy(['pickup_date' => SORT_ASC])
-        ->asArray
-        ()->all();
+      $booking_itm = BookingItem::find()
+        ->select([
+          'booking_item.product_id',
+          'pickup_date' => new Expression($blocked_pickup),
+          'return_date' => new Expression($blocked_return),
+        ])
+        ->leftJoin('item_master', 'booking_item.product_id = item_master.id')
+        ->leftJoin('booking_header bh', 'bh.booking_id = booking_item.booking_id')
+        ->where(['>', 'item_master.dry_cleaning_treshold', 0])
+        ->andWhere(['booking_item.product_id' => $product_id])
+        ->andWhere($where_booking)
+        ->andWhere([
+          'or',
+          "$blocked_return BETWEEN DATE_SUB(:w_pickup, INTERVAL item_master.dry_cleaning_treshold DAY) AND :w_from",
+          "$blocked_pickup BETWEEN :w_to AND DATE_ADD(:w_return, INTERVAL item_master.dry_cleaning_treshold DAY)",
+        ])
+        ->addParams([':w_pickup' => $pickup_date, ':w_from' => $fromdate, ':w_to' => $todate, ':w_return' => $return_date])
+        ->orderBy(['booking_item.pickup_date' => SORT_ASC])
+        ->asArray()->all();
       foreach ($booking_itm as $book_item) {
         if (!isset($multi_items[$book_item['product_id']])) {
           $warning_items[$book_item['product_id']][] = $this->dateFormat($book_item['pickup_date'], 'd-m-Y') . " -> " . $this->dateFormat($book_item['return_date'], 'd-m-Y');
