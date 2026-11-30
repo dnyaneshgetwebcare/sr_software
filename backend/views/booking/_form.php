@@ -758,11 +758,9 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                         <div class="row" style="margin-bottom: 7px;">
                             <div class="col-md-12">
                                 <div class="form-group row">
-                                    <label class="control-label text-right col-md-4 buffer-days-toggle"
-                                           data-target="#pickup_buffer_days_col"
-                                           title="Click to set early pickup days"
-                                           style="align-self: center; cursor: pointer"><?= $model->attributeLabels()['pickup_date'] ?></label>
-                                    <div class="col-md-8 buffer-date-col">
+                                    <label class="control-label text-right col-md-4"
+                                           style="align-self: center"><?= $model->attributeLabels()['pickup_date'] ?></label>
+                                    <div class="col-md-5">
                                         <?php //$model['pickup_date']=($model['pickup_date'] !='')?date('d-m-Y',strtotime($model['pickup_date'])):date('d-m-Y');
                                         $model['pickup_date'] = ($model['pickup_date'] != '') ? date('d-m-Y', strtotime($model['pickup_date'])) : null;
 
@@ -786,12 +784,12 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
 
                                         ]); ?>
                                     </div>
-                                    <div class="col-md-3 buffer-days-col" id="pickup_buffer_days_col" style="padding-left: 0; display: none;">
+                                    <div class="col-md-3" style="padding-left: 0;">
                                         <input type="number" min="0" step="1" class="form-control"
                                                name="BookingHeader[pickup_buffer_days]"
                                                id="bookingheader-pickup_buffer_days"
-                                               title="<?= $model->attributeLabels()['pickup_buffer_days'] ?>"
-                                               placeholder="Days"
+                                               title="Early pickup days"
+                                               placeholder="Early days"
                                                value="<?= (int)$model->pickup_buffer_days ?>">
                                     </div>
                                 </div>
@@ -800,11 +798,9 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                         <div class="row" style="margin-bottom: 7px;">
                             <div class="col-md-12">
                                 <div class="form-group row">
-                                    <label class="control-label text-right col-md-4 buffer-days-toggle"
-                                           data-target="#return_buffer_days_col"
-                                           title="Click to set late return days"
-                                           style="align-self: center; cursor: pointer"><?= $model->attributeLabels()['return_date'] ?></label>
-                                    <div class="col-md-8 buffer-date-col">
+                                    <label class="control-label text-right col-md-4"
+                                           style="align-self: center"><?= $model->attributeLabels()['return_date'] ?></label>
+                                    <div class="col-md-5">
                                         <?php //$model['return_date']=($model['return_date'] !='')?date('d-m-Y',strtotime($model['return_date'])):date('d-m-Y');
                                         $model['return_date'] = ($model['return_date'] != '') ? date('d-m-Y', strtotime($model['return_date'])) : null;
 
@@ -829,12 +825,12 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                                         <?php echo $form->field($model, 'booking_id')->hiddenInput(['maxlength' => true, 'class' => 'form-control text_first', 'placeholder' => $model->attributeLabels()['booking_id'], 'autocomplete' => "off"])->label(false); ?>
 
                                     </div>
-                                    <div class="col-md-3 buffer-days-col" id="return_buffer_days_col" style="padding-left: 0; display: none;">
+                                    <div class="col-md-3" style="padding-left: 0;">
                                         <input type="number" min="0" step="1" class="form-control"
                                                name="BookingHeader[return_buffer_days]"
                                                id="bookingheader-return_buffer_days"
-                                               title="<?= $model->attributeLabels()['return_buffer_days'] ?>"
-                                               placeholder="Days"
+                                               title="Late return days"
+                                               placeholder="Late days"
                                                value="<?= (int)$model->return_buffer_days ?>">
                                     </div>
                                 </div>
@@ -1822,9 +1818,7 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
             data: {
                 cat_id: cat_id,
                 pickup_date: pickup_date,
-                return_date: return_date,
-                pickup_buffer_days: $('#bookingheader-pickup_buffer_days').val(),
-                return_buffer_days: $('#bookingheader-return_buffer_days').val()
+                return_date: return_date
             },
             beforeSend: function () {
                 $(".overlay").show();
@@ -1977,19 +1971,6 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                 let return_date_obj = new Date(event_date_obj);
                 return_date_obj.setDate(return_date_obj.getDate() + 1);
                 $("#bookingheader-return_date").kvDatepicker('update', return_date_obj);
-            }
-        });
-
-        $('.buffer-days-toggle').on('click', function () {
-            let days_col = $($(this).data('target'));
-            let date_col = $(this).siblings('.buffer-date-col');
-            if (days_col.is(':visible')) {
-                days_col.hide();
-                date_col.removeClass('col-md-5').addClass('col-md-8');
-            } else {
-                date_col.removeClass('col-md-8').addClass('col-md-5');
-                days_col.show();
-                days_col.find('input').trigger('focus');
             }
         });
 
@@ -2837,8 +2818,6 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                 item_id: product_id,
                 pickup_date: pickup_date,
                 return_date: return_date,
-                pickup_buffer_days: $('#bookingheader-pickup_buffer_days').val(),
-                return_buffer_days: $('#bookingheader-return_buffer_days').val(),
                 booking_id: booking_id
             },
             async: false, // Make synchronous to prevent adding item before check
