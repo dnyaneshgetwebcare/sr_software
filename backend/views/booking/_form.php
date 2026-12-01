@@ -760,7 +760,7 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                                 <div class="form-group row">
                                     <label class="control-label text-right col-md-4"
                                            style="align-self: center"><?= $model->attributeLabels()['pickup_date'] ?></label>
-                                    <div class="col-md-8">
+                                    <div class="col-md-5">
                                         <?php //$model['pickup_date']=($model['pickup_date'] !='')?date('d-m-Y',strtotime($model['pickup_date'])):date('d-m-Y');
                                         $model['pickup_date'] = ($model['pickup_date'] != '') ? date('d-m-Y', strtotime($model['pickup_date'])) : null;
 
@@ -784,6 +784,14 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
 
                                         ]); ?>
                                     </div>
+                                    <div class="col-md-3" style="padding-left: 0;">
+                                        <input type="number" min="0" step="1" class="form-control"
+                                               name="BookingHeader[pickup_buffer_days]"
+                                               id="bookingheader-pickup_buffer_days"
+                                               title="Early pickup days"
+                                               placeholder="Early days"
+                                               value="<?= (int)$model->pickup_buffer_days ?>">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -792,7 +800,7 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                                 <div class="form-group row">
                                     <label class="control-label text-right col-md-4"
                                            style="align-self: center"><?= $model->attributeLabels()['return_date'] ?></label>
-                                    <div class="col-md-8">
+                                    <div class="col-md-5">
                                         <?php //$model['return_date']=($model['return_date'] !='')?date('d-m-Y',strtotime($model['return_date'])):date('d-m-Y');
                                         $model['return_date'] = ($model['return_date'] != '') ? date('d-m-Y', strtotime($model['return_date'])) : null;
 
@@ -816,6 +824,14 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
                                         ]); ?>
                                         <?php echo $form->field($model, 'booking_id')->hiddenInput(['maxlength' => true, 'class' => 'form-control text_first', 'placeholder' => $model->attributeLabels()['booking_id'], 'autocomplete' => "off"])->label(false); ?>
 
+                                    </div>
+                                    <div class="col-md-3" style="padding-left: 0;">
+                                        <input type="number" min="0" step="1" class="form-control"
+                                               name="BookingHeader[return_buffer_days]"
+                                               id="bookingheader-return_buffer_days"
+                                               title="Late return days"
+                                               placeholder="Late days"
+                                               value="<?= (int)$model->return_buffer_days ?>">
                                     </div>
                                 </div>
                             </div>

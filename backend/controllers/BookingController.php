@@ -153,6 +153,8 @@ class BookingController extends Controller
     $pickup_date = isset($_POST['pickup_date']) ? $_POST['pickup_date'] : null;
     $return_date = isset($_POST['return_date']) ? $_POST['return_date'] : null;
     $booking_id = isset($_POST['booking_id']) ? $_POST['booking_id'] : null;
+    $pickup_buffer = isset($_POST['pickup_buffer_days']) ? (int)$_POST['pickup_buffer_days'] : 0;
+    $return_buffer = isset($_POST['return_buffer_days']) ? (int)$_POST['return_buffer_days'] : 0;
     
     if (empty($item_id) || empty($pickup_date) || empty($return_date)) {
       return ['available' => false, 'message' => 'Missing required parameters'];
@@ -161,7 +163,7 @@ class BookingController extends Controller
     $pickup_date = $this->dateFormat($pickup_date, 'Y-m-d');
     $return_date = $this->dateFormat($return_date, 'Y-m-d');
     
-    $result = Yii::$app->helpercomponent->checkBooking($item_id, $pickup_date, $return_date, $booking_id);
+    $result = Yii::$app->helpercomponent->checkBooking($item_id, $pickup_date, $return_date, $booking_id, $pickup_buffer, $return_buffer);
     
     if ($result['flag']) {
       // Item is NOT available (flag = true means there's an error)
@@ -623,7 +625,7 @@ class BookingController extends Controller
             $booking_item->item_status = 'Returned';
             //$this->updateRentCount($booking_item->product_id);
           }
-          $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $booking_item->pickup_date, $booking_item->return_date);
+          $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $booking_item->pickup_date, $booking_item->return_date, null, $model->pickup_buffer_days, $model->return_buffer_days);
           //print_r($check_booking_status);die;
           if ($check_booking_status['flag']) {
               $item_errors = array_merge($item_errors, $check_booking_status['errors']);
@@ -1382,7 +1384,7 @@ class BookingController extends Controller
               $booking_item->item_status = 'Returned';
               //$this->updateRentCount($booking_item->product_id);
             }
-            $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $booking_item->pickup_date, $booking_item->return_date, $model->booking_id);
+            $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $booking_item->pickup_date, $booking_item->return_date, $model->booking_id, $model->pickup_buffer_days, $model->return_buffer_days);
             //print_r($check_booking_status);die;
             if ($check_booking_status['flag']) {
                 $item_errors = array_merge($item_errors, $check_booking_status['errors']);
@@ -1405,7 +1407,7 @@ class BookingController extends Controller
             }
             }
             if(!$complete_order) {
-              $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $model->pickup_date, $model->return_date, $model->booking_id);
+              $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $model->pickup_date, $model->return_date, $model->booking_id, $model->pickup_buffer_days, $model->return_buffer_days);
               //print_r($check_booking_status);die;
               if ($check_booking_status['flag']) {
                   $item_errors = array_merge($item_errors, $check_booking_status['errors']);

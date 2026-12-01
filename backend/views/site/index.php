@@ -206,8 +206,14 @@ if ($is_admin) { ?>
                                 <!-- Message -->
                                 <li class="list-group-item px-3">
                                     <a href="index.php?r=booking/delivery&id=<?= $model_delivary->booking_id ?>">
+                                        <?php $early_days = (int)$model_delivary->pickup_buffer_days; ?>
                                         <div class="user-img" style="width: 56px"><span
-                                                    class="round"><?= date_format(date_create($model_delivary->pickup_date), "d/M") ?></span>
+                                                    class="round" title="<?= $early_days > 0 ? 'Pickup: ' . date('d/M', strtotime($model_delivary->pickup_date)) : '' ?>"><?= date('d/M', strtotime($model_delivary->pickup_date . ' -' . $early_days . ' day')) ?></span>
+                                            <?php if ($early_days > 0) { ?>
+                                                <div style="text-align: center; margin-top: 3px">
+                                                    <span class="badge" style="background: #e67e22; color: #fff; font-size: 9px; padding: 2px 6px">Early</span>
+                                                </div>
+                                            <?php } ?>
                                         </div>
                                         <div class="mail-contnet">
                                             <h5 style="font-size: 16px"><?= $model_delivary->customer->name ?></h5>
@@ -261,8 +267,14 @@ if ($is_admin) { ?>
                                 <!-- Message -->
                                 <li class="list-group-item px-3">
                                     <a href="index.php?r=booking/return-item&id=<?= $model_return->booking_id ?>">
+                                        <?php $late_days = (int)$model_return->return_buffer_days; ?>
                                         <div class="user-img" style="width: 56px"><span
-                                                    class="round"><?= date_format(date_create($model_return->return_date), "d/M") ?></span>
+                                                    class="round" title="<?= $late_days > 0 ? 'Return: ' . date('d/M', strtotime($model_return->return_date)) : '' ?>"><?= date('d/M', strtotime($model_return->return_date . ' +' . $late_days . ' day')) ?></span>
+                                            <?php if ($late_days > 0) { ?>
+                                                <div style="text-align: center; margin-top: 3px">
+                                                    <span class="badge" style="background: #c0392b; color: #fff; font-size: 9px; padding: 2px 6px">Late</span>
+                                                </div>
+                                            <?php } ?>
                                         </div>
                                         <div class="mail-contnet">
                                             <h5 style="font-size: 16px"><?= $model_return->customer->name ?></h5> <span

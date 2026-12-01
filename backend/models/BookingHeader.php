@@ -16,6 +16,8 @@ use yii\db\Expression;
  * @property string $picked_date
  * @property string $return_date
  * @property string $returned_date
+ * @property int $pickup_buffer_days
+ * @property int $return_buffer_days
  * @property string $net_value
  * @property string $discount
  * @property int $deposite_applicable
@@ -71,6 +73,8 @@ CHANGE COLUMN `status` `status` ENUM('Booked', 'Picked', 'Pending', 'Returned', 
             [['booking_date', 'event_date', 'pickup_date', 'picked_date', 'return_date', 'returned_date', 'picked_date', 'returned_date','deposite_amount', 'deposite_status', 'order_status','rent_amount','waist','hip','chest','payment_status','picked_up','complete_order','extra_amount', 'status','cancellation_charges','return_amount','cancel_flag','earning_amount','other_charges','pending_amount','postpond','issues_penalty','issues_reason','carry_frwd_app', 'remark', 'updated_time', 'updated_time_temp', 'gpay_number', 'cancel_amt', 'deposit_adjustment'], 'safe'],
             [['net_value', 'discount', 'deposite_amount'], 'number'],
             [['deposite_applicable',  'customer_id'], 'integer'],
+            [['pickup_buffer_days', 'return_buffer_days'], 'default', 'value' => 0],
+            [['pickup_buffer_days', 'return_buffer_days'], 'integer', 'min' => 0],
             [['deposite_status', 'order_status', 'status'], 'string'],
             [['customer_id'], 'exist', 'skipOnError' => true, 'targetClass' => CustomerMaster::className(), 'targetAttribute' => ['customer_id' => 'id']],
             ['return_date', 'validateReturnDate'],
@@ -105,6 +109,8 @@ CHANGE COLUMN `status` `status` ENUM('Booked', 'Picked', 'Pending', 'Returned', 
             'picked_date' => 'Picked Date',
             'return_date' => 'Return Date',
             'returned_date' => 'Returned Date',
+            'pickup_buffer_days' => 'Pickup Buffer Days',
+            'return_buffer_days' => 'Return Buffer Days',
             'cancel_flag' => 'Cancel Booking',
             'net_value' => 'Net Value',
             'rent_amount' => 'Rent Amount',

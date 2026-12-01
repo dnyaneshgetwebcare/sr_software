@@ -532,15 +532,18 @@ class ItemController extends Controller
       ->all();
 
     $availability_map = [];
+    $warning_map = [];
     if ($has_date_range && $from_y_m_d !== '' && $to_y_m_d !== '' && !empty($rows)) {
       $page_ids = array_map('intval', array_column($rows, 'id'));
       $avail = Yii::$app->helpercomponent->checkBooking($page_ids, $from_y_m_d, $to_y_m_d);
       $availability_map = $avail['multi_items'] ?? [];
+      $warning_map = $avail['warning'] ?? [];
     }
 
-    $items = array_map(function ($r) use ($availability_map) {
+    $items = array_map(function ($r) use ($availability_map, $warning_map) {
       $id = (int)$r['id'];
       $unavail = isset($availability_map[$id]) ? array_values($availability_map[$id]) : [];
+      $warn = isset($warning_map[$id]) ? array_values($warning_map[$id]) : [];
       return [
         'id' => $id,
         'name' => $r['name'],
@@ -551,6 +554,7 @@ class ItemController extends Controller
         'thumb_url' => ImageHelper::thumbUrl($r['images'], true),
         'is_available' => empty($unavail),
         'unavailable_dates' => $unavail,
+        'warning_dates' => $warn,
       ];
     }, $rows);
 
@@ -569,6 +573,8 @@ class ItemController extends Controller
     $where_type = isset($_GET['type']) ? $_GET['type'] : '';
     $req_pickup_date = isset($_GET['pickup_date']) ? $_GET['pickup_date'] : '';
     $req_return_date = isset($_GET['return_date']) ? $_GET['return_date'] : '';
+    $pickup_buffer = isset($_GET['pickup_buffer_days']) ? (int)$_GET['pickup_buffer_days'] : 0;
+    $return_buffer = isset($_GET['return_buffer_days']) ? (int)$_GET['return_buffer_days'] : 0;
     /*if(isset($_GET['cat_id'])){
       $where_category = ['category_id' => $_GET['cat_id']];
     }
@@ -585,7 +591,7 @@ class ItemController extends Controller
    $item_ids = ArrayHelper::getColumn($item_master, 'id');
     $pickup_date = $this->dateFormat($req_pickup_date, 'Y-m-d');
     $return_date = $this->dateFormat($req_return_date, 'Y-m-d');
-    $avaiblity_result = Yii::$app->helpercomponent->checkBooking($item_ids, $pickup_date, $return_date);
+    $avaiblity_result = Yii::$app->helpercomponent->checkBooking($item_ids, $pickup_date, $return_date, null, $pickup_buffer, $return_buffer);
     }
     return $this->renderPartial('menu_items', [
 

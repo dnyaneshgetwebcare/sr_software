@@ -42,7 +42,10 @@ $this->title = 'Packing';
           <td class="customer_details" style="font-size: large; font-weight: bold"><?= date('d-m-Y',
               strtotime
               ($booking_detail['pickup_date']));
-            ?></td>
+            $buffer_days = (int)$booking_detail['pickup_buffer_days'];
+            if ($buffer_days > 0) { ?>
+              <span style="font-size: small; color: #e67e22">(-<?= $buffer_days ?> day<?= $buffer_days > 1 ? 's' : '' ?>)</span>
+            <?php } ?></td>
           <td class="customer_details" onclick="open_booking('index.php?r=booking/update&id=<?=
             $booking_detail['booking_id']; ?>')" style="font-size: large; font-weight: bold; cursor: pointer"> <?= "(#"
             .$booking_detail['booking_id'].") - ".$booking_detail['customer_name']; ?> </td>
@@ -53,7 +56,8 @@ $this->title = 'Packing';
         <td style="padding: 30px !important;">
           <input type="checkbox" name="selected_item[<?= $booking_detail['booking_id']; ?>][]"
                  value="<?= $booking_detail['item_no']; ?>" data-booking-id="<?= $booking_detail['booking_id']; ?>"
-                 class="<?= 'items_check item_check_' . $booking_detail['booking_id']; ?>  check"></td>
+                 class="<?= 'items_check item_check_' . $booking_detail['booking_id']; ?>  check">
+        </td>
         <td><a class="image-popup-vertical-fit" href="<?= $img_url ?>"> <?= Html::img
             ($img_url, ['width' => '100', 'height' => '80']) ?> </a></td>
         <td><?= $booking_detail['description']; ?></td>

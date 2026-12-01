@@ -67,9 +67,17 @@
                                             </td>
                                             <td><span class="text"> <?= Yii::$app->formatter->asDate
                                                 ($booking_item->pickup_date, 'dd-MM-yyyy'); ?></span>
+                                                <?php $early_days = (int)$booking_item->booking['pickup_buffer_days'];
+                                                if ($early_days > 0) { ?>
+                                                    <small class="text-danger">(-<?= $early_days ?> day<?= $early_days > 1 ? 's' : '' ?>)</small>
+                                                <?php } ?>
                                             </td>
                                             <td ><span class="text"> <?= Yii::$app->formatter->asDate
                                                 ($booking_item->return_date, 'dd-MM-yyyy'); ?></span>
+                                                <?php $late_days = (int)$booking_item->booking['return_buffer_days'];
+                                                if ($late_days > 0) { ?>
+                                                    <small class="text-danger">(+<?= $late_days ?> day<?= $late_days > 1 ? 's' : '' ?>)</small>
+                                                <?php } ?>
                                             </td>
 
                                             <td>
