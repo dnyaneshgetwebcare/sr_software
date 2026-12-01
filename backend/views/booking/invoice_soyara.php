@@ -10,7 +10,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="print_assets/css/custom.css">
   <link rel="stylesheet" href="print_assets/css/media-query.css">
-  <link rel="stylesheet" href="assets/plugins/Magnific-Popup-master/dist/magnific-popup.css">
+  <link rel="stylesheet" href="js/Magnific-Popup-master/dist/magnific-popup.css">
 </head>
 <body>
 <!--Invoice wrap start here -->

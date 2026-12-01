@@ -41,8 +41,24 @@ class ImageHelper
 
   public static function url($name, $absolute = false)
   {
-    $path = ($name != '') ? 'uploads/' . ltrim($name, '/') : self::NO_IMAGE;
-    return self::baseUrl($absolute) . '/' . $path;
+    $name = ltrim(str_replace('\\', '/', (string)$name), '/');
+    if ($name === '' || !self::uploadExists($name)) {
+      return self::baseUrl($absolute) . '/' . self::NO_IMAGE;
+    }
+    return self::baseUrl($absolute) . '/uploads/' . $name;
+  }
+
+  /**
+   * Whether an upload should be linked. A configured CDN serves files remotely,
+   * so a missing local copy is still a valid URL.
+   */
+  private static function uploadExists($name)
+  {
+    $cdn = isset(Yii::$app->params['imageCdnBase']) ? trim(Yii::$app->params['imageCdnBase']) : '';
+    if ($cdn !== '') {
+      return true;
+    }
+    return is_file(self::uploadsPath() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $name));
   }
 
   /**
