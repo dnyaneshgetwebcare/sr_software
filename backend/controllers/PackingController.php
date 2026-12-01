@@ -128,7 +128,7 @@ public function actionBookingSearch($q = null, $id = null) {
       $booking_query = BookingItem::find()->select(['booking_header.booking_id', 'booking_header.pickup_date', 'booking_header.pickup_buffer_days', 'booking_header.remark', 'customer_master.name as customer_name', 'item_master.name as description', 'booking_item.item_no', 'note', 'images'])->leftJoin('booking_header', 'booking_header.booking_id= booking_item.booking_id')->leftJoin('customer_master', 'customer_master.id = booking_header.customer_id')->where(['booking_item.item_status'=>'Booked', 'booking_header.order_status' => 'Open', 'booking_item.packing_status'=> 'Unpacked'])->leftJoin('item_master','item_master.id = booking_item.product_id')->andFilterWhere(['booking_header.booking_id' => $booking_ids, 'customer_id'=> $customer_ids]);
       if ($pickup_date != '') {
         $booking_query->andWhere(
-          ':pickup BETWEEN DATE_SUB(booking_header.pickup_date, INTERVAL booking_header.pickup_buffer_days DAY) AND booking_header.pickup_date',
+          'DATE_SUB(booking_header.pickup_date, INTERVAL booking_header.pickup_buffer_days DAY) = :pickup',
           [':pickup' => $pickup_date]
         );
       }

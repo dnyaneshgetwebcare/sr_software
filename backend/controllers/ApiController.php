@@ -268,7 +268,7 @@ class ApiController extends \yii\web\Controller
             ->andFilterWhere(['booking_header.booking_id' => $booking_ids ?: null, 'booking_header.customer_id' => $customer_ids ?: null]);
         if ($pickup_date !== '') {
             $booking_query->andWhere(
-                ':pickup BETWEEN DATE_SUB(booking_header.pickup_date, INTERVAL booking_header.pickup_buffer_days DAY) AND booking_header.pickup_date',
+                'DATE_SUB(booking_header.pickup_date, INTERVAL booking_header.pickup_buffer_days DAY) = :pickup',
                 [':pickup' => $pickup_date]
             );
         }
@@ -292,6 +292,7 @@ class ApiController extends \yii\web\Controller
                 $groups[$customer_key]['bookings'][$booking_key] = [
                     'booking_id' => (int)$row['booking_id'],
                     'pickup_date' => $row['pickup_date'] ? date('Y-m-d', strtotime($row['pickup_date'])) : null,
+                    'pickup_buffer_days' => $buffer_days,
                     'early_date' => ($buffer_days > 0 && $row['pickup_date'])
                         ? date('Y-m-d', strtotime($row['pickup_date'] . ' -' . $buffer_days . ' day'))
                         : null,

@@ -23,8 +23,9 @@ class HelperComponent extends Component
     $booking_items = BookingItem::find()
       ->select([
         'booking_item.item_id', 'booking_item.booking_id', 'booking_item.product_id', 'booking_item.item_no', 'booking_item.description',
-        'pickup_date' => new Expression($blocked_pickup),
-        'return_date' => new Expression($blocked_return),
+        'booking_item.pickup_date', 'booking_item.return_date',
+        'blocked_pickup' => new Expression($blocked_pickup),
+        'blocked_return' => new Expression($blocked_return),
       ])
       ->leftJoin('booking_header bh', 'bh.booking_id = booking_item.booking_id')
       ->where(['booking_item.product_id' => $product_id])
@@ -48,9 +49,9 @@ class HelperComponent extends Component
       //print_r($booking_items);
       foreach ($booking_items as $booking_item) {
         if (is_array($product_id)) {
-          $multi_items[$booking_item['product_id']][] = $this->dateFormat($booking_item['pickup_date'], 'd-m-Y') . " -> " . $this->dateFormat($booking_item['return_date'], 'd-m-Y');
+          $multi_items[$booking_item['product_id']][] = $this->bookingDatesLabel($booking_item);
         } else {
-          $message .= " [" . $this->dateFormat($booking_item['pickup_date'], 'd-m-Y') . " -> " . $this->dateFormat($booking_item['return_date'], 'd-m-Y') . "] Item Name :: {$booking_item['description']} ";
+          $message .= " [" . $this->bookingDatesLabel($booking_item, false) . "] Item Name :: {$booking_item['description']} ";
         }
       }
     }
@@ -63,9 +64,9 @@ class HelperComponent extends Component
       $todate = $return_date_temp->format('Y-m-d');
       $booking_itm = BookingItem::find()
         ->select([
-          'booking_item.product_id',
-          'pickup_date' => new Expression($blocked_pickup),
-          'return_date' => new Expression($blocked_return),
+          'booking_item.product_id', 'booking_item.pickup_date', 'booking_item.return_date',
+          'blocked_pickup' => new Expression($blocked_pickup),
+          'blocked_return' => new Expression($blocked_return),
         ])
         ->leftJoin('item_master', 'booking_item.product_id = item_master.id')
         ->leftJoin('booking_header bh', 'bh.booking_id = booking_item.booking_id')
@@ -82,7 +83,7 @@ class HelperComponent extends Component
         ->asArray()->all();
       foreach ($booking_itm as $book_item) {
         if (!isset($multi_items[$book_item['product_id']])) {
-          $warning_items[$book_item['product_id']][] = $this->dateFormat($book_item['pickup_date'], 'd-m-Y') . " -> " . $this->dateFormat($book_item['return_date'], 'd-m-Y');
+          $warning_items[$book_item['product_id']][] = $this->bookingDatesLabel($book_item);
         }
 
       }
@@ -92,6 +93,23 @@ class HelperComponent extends Component
 
 
     return array('flag' => $flag, 'errors' => array($message), 'multi_items' => $multi_items, 'warning' => $warning_items);
+  }
+
+  private function bookingDatesLabel($row, $html = true)
+  {
+    $label = $this->dateFormat($row['pickup_date'], 'd-m-Y') . " -> " . $this->dateFormat($row['return_date'], 'd-m-Y');
+    $early = $row['blocked_pickup'] != $row['pickup_date'];
+    $late = $row['blocked_return'] != $row['return_date'];
+    if ($early && $late) {
+      $buffer = "Buffer: " . $this->dateFormat($row['blocked_pickup'], 'd-m-Y') . " -> " . $this->dateFormat($row['blocked_return'], 'd-m-Y');
+    } elseif ($early) {
+      $buffer = "Early Pick: " . $this->dateFormat($row['blocked_pickup'], 'd-m-Y');
+    } elseif ($late) {
+      $buffer = "Late Return: " . $this->dateFormat($row['blocked_return'], 'd-m-Y');
+    } else {
+      return $label;
+    }
+    return $label . ($html ? "<br><small>($buffer)</small>" : " ($buffer)");
   }
 
   public function dateFormat($request_date, $req_format = null)
