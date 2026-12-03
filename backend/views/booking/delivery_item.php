@@ -782,8 +782,12 @@ $this->title = $temp_header . ' of Order #' . $_GET['id'];
           pickup_message  = "Please return item before 7.30 PM to avoid late charges";
       }
        var message = encodeURI(pickup_message);
-        // window.open('https://api.whatsapp.com/send/?phone='+data["contact_nos"]+'&text='+message, '_blank').focus();
-        window.open('https://web.whatsapp.com/send/?phone=' + contact_nos + '&text=' + message, '_blank').focus();
+        var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile) {
+            window.location.href = 'https://wa.me/' + contact_nos + '?text=' + message;
+        } else {
+            window.open('https://web.whatsapp.com/send/?phone=' + contact_nos + '&text=' + message, '_blank').focus();
+        }
     }
 
     function sendCustomerDetailsWhatsapp(customer_name, contact_nos, deposite_amount) {

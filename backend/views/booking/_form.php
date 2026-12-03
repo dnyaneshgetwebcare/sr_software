@@ -2978,11 +2978,15 @@ $form = ActiveForm::begin(['enableClientValidation' => false, 'id' => 'booking_h
             },
             success: function (data) {
 
-                console.log(data);
+                //console.log(data);
                 var message = encodeURI(data['message']);
-                // window.open('https://api.whatsapp.com/send/?phone='+data["contact_nos"]+'&text='+message, '_blank').focus();
-                window.open('https://web.whatsapp.com/send/?phone=' + data["contact_nos"] + '&text=' + message, '_blank').focus();
-                //window.location.reload();
+                var phone = data["contact_nos"];
+                var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                if (isMobile) {
+                    window.location.href = 'https://wa.me/' + phone + '?text=' + message;
+                } else {
+                    window.open('https://web.whatsapp.com/send/?phone=' + phone + '&text=' + message, '_blank').focus();
+                }
             },
             error: function (jqXhr, textStatus, errorThrown) {
 
