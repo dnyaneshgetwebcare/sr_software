@@ -27,6 +27,7 @@ use yii\db\Expression;
  * @property string $deposite_status
  * @property string $order_status
  * @property string $status
+ * @property string|null $created_on Set by the DB on insert, never updated
  *
  * @property CustomerMaster $customer
  * @property BookingItem[] $bookingItems
@@ -53,6 +54,10 @@ ALTER TABLE `booking_header`
 ADD COLUMN `deposit_adjustment` INT NULL DEFAULT 0;
 ALTER TABLE `booking_header`
 CHANGE COLUMN `status` `status` ENUM('Booked', 'Picked', 'Pending', 'Returned', 'Cancelled') NULL DEFAULT NULL ;
+ALTER TABLE `booking_header`
+ADD COLUMN `created_on` TIMESTAMP NULL DEFAULT NULL;
+ALTER TABLE `booking_header`
+ALTER COLUMN `created_on` SET DEFAULT CURRENT_TIMESTAMP;
 
  co*/
     public static function tableName()

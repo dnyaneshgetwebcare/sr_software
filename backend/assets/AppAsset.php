@@ -54,6 +54,7 @@ class AppAsset extends AssetBundle
     'kai-admin-assets/js/plugin/bootstrap-tagsinput/bootstrap-tagsinput.min.js',
     'js/dropify/dist/js/dropify.min.js',
     'js/booking-cancel-item.js',
+    'js/packing-code.js',
     //'kai-admin-assets/js/demo.js',
 
   ];

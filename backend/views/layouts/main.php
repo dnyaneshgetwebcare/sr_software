@@ -821,10 +821,18 @@ $is_admin = (isset($user->user_type ) && ($user->user_type == "admin")) ? true :
               $packing_code = \common\components\PackingCode::current(); ?>
               <li class="nav-item me-3" id="packing-code-box" data-expires-at="<?= $packing_code['expires_at'] ?>"
                   data-server-now="<?= time() ?>" title="Code to unlock the packing app" style="white-space: nowrap">
-                <i class="fas fa-box"></i>
-                <span class="op-7">Packing code:</span>
-                <b id="packing-code-value" style="font-size: 16px; letter-spacing: 2px"><?= Html::encode($packing_code['code']) ?></b>
+                <span class="op-7">Code:</span>
+                <b id="packing-code-value" data-code="<?= Html::encode($packing_code['code']) ?>"
+                   style="font-size: 16px; letter-spacing: 2px">****</b>
                 <span class="op-7">(<span id="packing-code-timer">--:--</span>)</span>
+                <button type="button" id="packing-code-toggle" title="Show code for 2 minutes"
+                        style="background: none; border: none; padding: 0 4px; color: inherit; cursor: pointer">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button type="button" id="packing-code-refresh" title="Generate a new code"
+                        style="background: none; border: none; padding: 0 4px; color: inherit; cursor: pointer">
+                  <i class="fas fa-sync-alt"></i>
+                </button>
               </li>
             <?php } ?>
             <li class="nav-item topbar-user dropdown hidden-caret">
@@ -1006,44 +1014,4 @@ $is_admin = (isset($user->user_type ) && ($user->user_type == "admin")) ? true :
   }
 
   //$('#mdate').bootstrapMaterialDatePicker({ weekStart : 0, time: false });
-
-  (function () {
-    var box = document.getElementById('packing-code-box');
-    if (!box) return;
-    var codeEl = document.getElementById('packing-code-value');
-    var timerEl = document.getElementById('packing-code-timer');
-    var expiresAt = parseInt(box.dataset.expiresAt, 10);
-    // Offset between this browser's clock and the server's, in seconds.
-    var skew = parseInt(box.dataset.serverNow, 10) - Math.floor(Date.now() / 1000);
-    var refreshing = false;
-
-    function refresh() {
-      if (refreshing) return;
-      refreshing = true;
-      $.getJSON('index.php?r=packing/app-code')
-        .done(function (data) {
-          codeEl.textContent = data.code;
-          expiresAt = data.expires_at;
-          skew = data.now - Math.floor(Date.now() / 1000);
-        })
-        .always(function () {
-          refreshing = false;
-        });
-    }
-
-    function tick() {
-      var left = expiresAt - (Math.floor(Date.now() / 1000) + skew);
-      if (left <= 0) {
-        timerEl.textContent = '00:00';
-        refresh();
-        return;
-      }
-      var m = Math.floor(left / 60);
-      var s = left % 60;
-      timerEl.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-    }
-
-    tick();
-    setInterval(tick, 1000);
-  })();
 </script>

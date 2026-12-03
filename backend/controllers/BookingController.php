@@ -14,6 +14,7 @@ use backend\models\PaymentMaster;
 use backend\models\ItemSummary;
 use backend\models\CategoryMaster;
 use backend\models\DynamicFormsPaymentItems;
+use common\components\BookingMessages;
 use DateTime;
 use Yii;
 use yii\db\Expression;
@@ -733,15 +734,7 @@ class BookingController extends Controller
         //$this->sendemail($booking_header);
       }
       if ($customer_model->contact_nos != '') {
-        // $message="Thanks ".$customer_model->name." for shopping with Soyara Rental Couture. Your order of Rs.".round($booking_header->net_value)."\nRent-Rs.".round($booking_header->rent_amount)."\nDeposit-Rs.".round($booking_header->deposite_amount)."";
-        $message = "Thanks " . $customer_model->name . " for shopping with Soyara Rental Couture. Your order of Rs." . round($booking_header->net_value) . " Booked.\n For invoice please check " . $this->short_url($booking_header->encryted_id) . " ";
-        /* if($booking_header->discount!=0){
-         $message.="\nDiscount-Rs.".round($booking_header->discount);
-     }*/
-        // $message.="\nPaid-Rs.".round($booking_header->paid_amount)."\nReturn date: ".date_format(date_create($booking_header->return_date),'d-m-y')."\nNote:Please Return on given date or you will be charged extra per day.\n\n";
-        $message .= "\nPaid-Rs." . round($booking_header->paid_amount) . "\n **Pickup date:** " . date_format(date_create($booking_header->pickup_date), 'd-m-y')."\n **Return date:** " . date_format(date_create($booking_header->return_date), 'd-m-y') . "\nNote: -Please Check Pick and Return Date \n-Please Return on given date or you will be charged extra per day.\n\n **PLEASE SAVE THIS NUMBER TO VIEW INVOICE**";
-        // echo $this->short_url($booking_header->encryted_id);die;
-        // $this->sendSMS($customer_model->contact_nos,$message);
+        $message = BookingMessages::invoice($booking_header);
         return array('message' => $message, 'contact_nos' => "91" . $customer_model->contact_nos);
       }
     }

@@ -30,7 +30,7 @@ class PackingController extends \yii\web\Controller
                         'roles' => ['@'],
                     ],
                   [
-                        'actions' => ['index','customer-search','booking-search','get-packing-item','app-code'],
+                        'actions' => ['index','customer-search','booking-search','get-packing-item','app-code','app-code-refresh'],
                         'allow' => true,
                         'roles' => ['manage_packing'],
                     ],
@@ -40,6 +40,7 @@ class PackingController extends \yii\web\Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'delete' => ['POST'],
+                    'app-code-refresh' => ['POST'],
                 ],
             ],
         ];
@@ -59,6 +60,13 @@ class PackingController extends \yii\web\Controller
     {
       Yii::$app->response->format = Response::FORMAT_JSON;
       $current = \common\components\PackingCode::current();
+      return ['code' => $current['code'], 'expires_at' => $current['expires_at'], 'now' => time()];
+    }
+
+    public function actionAppCodeRefresh()
+    {
+      Yii::$app->response->format = Response::FORMAT_JSON;
+      $current = \common\components\PackingCode::regenerate();
       return ['code' => $current['code'], 'expires_at' => $current['expires_at'], 'now' => time()];
     }
 
