@@ -63,6 +63,28 @@ class StaffApiController extends \yii\web\Controller
             ->orderBy(['created_on' => SORT_DESC, 'booking_id' => SORT_DESC])
             ->all();
 
+        return ['flag' => true, 'window_minutes' => $minutes, 'bookings' => $this->bookingRows($bookings)];
+    }
+
+    /**
+     * Same condition as "Return Deposite Pending" on the backend dashboard (SiteController::actionIndex).
+     */
+    public function actionPendingDeposits()
+    {
+        $bookings = BookingHeader::find()
+            ->with('customer')
+            ->where(['order_status' => 'Open', 'status' => 'Returned', 'payment_status' => 1])
+            ->orderBy(['return_date' => SORT_ASC, 'booking_id' => SORT_ASC])
+            ->all();
+
+        return ['flag' => true, 'bookings' => $this->bookingRows($bookings)];
+    }
+
+    /**
+     * @param BookingHeader[] $bookings
+     */
+    protected function bookingRows(array $bookings)
+    {
         $rows = [];
         foreach ($bookings as $booking) {
             $customer = $booking->customer;
@@ -89,8 +111,7 @@ class StaffApiController extends \yii\web\Controller
                 ],
             ];
         }
-
-        return ['flag' => true, 'window_minutes' => $minutes, 'bookings' => $rows];
+        return $rows;
     }
 
     protected function phoneWithCountryCode($contact_nos)
