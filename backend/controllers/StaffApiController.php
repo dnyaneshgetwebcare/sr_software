@@ -54,6 +54,7 @@ class StaffApiController extends \yii\web\Controller
 
     public function actionRecentBookings()
     {
+        
         $minutes = max(1, (int)(Yii::$app->params['staffRecentBookingMinutes'] ?? 60));
 
         $bookings = BookingHeader::find()
