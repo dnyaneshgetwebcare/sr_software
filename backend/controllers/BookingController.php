@@ -626,12 +626,14 @@ class BookingController extends Controller
             $booking_item->item_status = 'Returned';
             //$this->updateRentCount($booking_item->product_id);
           }
+          if($booking_item->item_status != "Cancelled"){
           $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $booking_item->pickup_date, $booking_item->return_date, null, $model->pickup_buffer_days, $model->return_buffer_days);
           //print_r($check_booking_status);die;
           if ($check_booking_status['flag']) {
               $item_errors = array_merge($item_errors, $check_booking_status['errors']);
               continue;
             //return array('errors' => $check_booking_status['errors']);
+          }
           }
           if (!$flag = $booking_item->save()) {
             $transaction->rollBack();
@@ -1377,12 +1379,14 @@ class BookingController extends Controller
               $booking_item->item_status = 'Returned';
               //$this->updateRentCount($booking_item->product_id);
             }
+            if($booking_item->item_status != "Cancelled"){
             $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $booking_item->pickup_date, $booking_item->return_date, $model->booking_id, $model->pickup_buffer_days, $model->return_buffer_days);
             //print_r($check_booking_status);die;
             if ($check_booking_status['flag']) {
                 $item_errors = array_merge($item_errors, $check_booking_status['errors']);
                 continue;
               //return array('errors' => $check_booking_status['errors']);
+            }
             }
 
             if (!$flag = $booking_item->save()) {
@@ -1400,12 +1404,14 @@ class BookingController extends Controller
             }
             }
             if(!$complete_order) {
+              if($booking_item->item_status != "Cancelled"){
               $check_booking_status = Yii::$app->helpercomponent->checkBooking($booking_item->product_id, $model->pickup_date, $model->return_date, $model->booking_id, $model->pickup_buffer_days, $model->return_buffer_days);
               //print_r($check_booking_status);die;
               if ($check_booking_status['flag']) {
                   $item_errors = array_merge($item_errors, $check_booking_status['errors']);
                   continue;
                 //return array('errors' => $check_booking_status['errors']);
+              }
               }
             }
             BookingItem::updateAll([
